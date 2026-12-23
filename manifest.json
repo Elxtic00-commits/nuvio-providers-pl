@@ -1,13 +1,24 @@
 {
   "name": "Nuvio Local Providers (PL)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scrapers": [
     {
       "id": "obejrzyjto",
       "name": "Obejrzyj.to [PL]",
-      "description": "Polskie filmy i seriale z katalogu obejrzyj.to (Vidneo / Streamlyplayero).",
-      "version": "1.0.0",
+      "description": "Polskie i zagraniczne filmy oraz seriale z katalogu obejrzyj.to (Vidneo / Streamlyplayero).",
+      "version": "1.1.0",
       "filename": "providers/obejrzyjto.js",
+      "supportedTypes": ["movie", "tv"],
+      "enabled": true,
+      "formats": ["m3u8", "mp4"],
+      "contentLanguage": ["pl"]
+    },
+    {
+      "id": "virpe",
+      "name": "Virpe.cc [PL]",
+      "description": "Polskie seriale i filmy z katalogu virpe.cc (Vidmoly / Voe / Vidara / Doodstream).",
+      "version": "1.0.0",
+      "filename": "providers/virpe.js",
       "supportedTypes": ["movie", "tv"],
       "enabled": true,
       "formats": ["m3u8", "mp4"],

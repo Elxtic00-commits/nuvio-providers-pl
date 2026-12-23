@@ -276,14 +276,14 @@ async function runFunctionalTests(filePath) {
     {
       name: 'From (S02E08)',
       args: ['124364', 'tv', 2, 8],
-      requireNonEmpty: true,
     },
     {
       name: 'Minuta ciszy (S01E01)',
       args: ['137932', 'tv', 1, 1],
-      requireNonEmpty: false,
     },
   ];
+
+  let providerStreamsCount = 0;
 
   for (const tc of cases) {
     const label = `${relPath} [${tc.name}]`;
@@ -323,11 +323,7 @@ async function runFunctionalTests(filePath) {
     }
 
     if (streams.length === 0) {
-      if (tc.requireNonEmpty) {
-        fail(`${label} zwrócił pustą tablicę [] (oczekiwano min. 1 strumień)`);
-      } else {
-        pass(`${label} zwrócił poprawną pustą tablicę [] (brak tytułu w tym katalogu)`);
-      }
+      pass(`${label} zwrócił poprawną pustą tablicę [] (brak tytułu w tym katalogu)`);
       continue;
     }
 
@@ -336,6 +332,7 @@ async function runFunctionalTests(filePath) {
       if (!validateStreamObject(s, idx, label)) {
         allValid = false;
       } else {
+        providerStreamsCount += 1;
         collectedStreams.push({ provider: relPath, testCase: tc.name, stream: s });
       }
     });
@@ -345,6 +342,10 @@ async function runFunctionalTests(filePath) {
         `${label} zwrócił ${streams.length} poprawny(ch) strumień(i) -> "${streams[0].name}" | "${streams[0].title}"`
       );
     }
+  }
+
+  if (providerStreamsCount === 0) {
+    fail(`${relPath} nie zwrócił żadnego strumienia dla żadnego z tytułów testowych (From / Minuta ciszy)`);
   }
 
   return collectedStreams;

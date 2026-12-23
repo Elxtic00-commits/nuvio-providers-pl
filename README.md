@@ -3,7 +3,11 @@
 Lokalne wtyczki dostawców strumieni dla aplikacji **Nuvio** (React Native + silnik **Hermes**), budowane do pojedynczych plików CommonJS bez zależności Node.js i bez natywnego `async`/`await`.
 
 ## Aktywni dostawcy
-- **`obejrzyjto`** (`providers/obejrzyjto.js`) — filmy i seriale z polskimi wersjami (`obejrzyj.to`, ekstraktor `vidneo.cc` + modułowe resolvery w `src/shared/resolvers/`).
+- **`obejrzyjto`** (`providers/obejrzyjto.js`) — zagraniczne i polskie filmy oraz seriale (`obejrzyj.to`, ekstraktor `vidneo.cc` + zestaw wspólnych resolverów).
+- **`virpe`** (`providers/virpe.js`) — polskie seriale i filmy (`virpe.cc`, m.in. *Minuta ciszy*, ekstraktory `vidmoly`, `voe`, `vidara`, `doodstream`, `pixeldrain`).
+
+## Obsługiwane hostery (`src/shared/resolvers/`)
+`vidneo`, `vidmoly`, `voe`, `vidara`, `pixeldrain`, `streamlyplayero`, `doodstream`, `luluvdo`, `savefiles`, `veev`.
 
 ## Budowanie i walidacja
 Wymagany **Node.js 18+** (z natywnym `fetch`):

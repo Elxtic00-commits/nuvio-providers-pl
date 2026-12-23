@@ -1148,6 +1148,304 @@ var require_veev = __commonJS({
     };
   }
 });
+var require_pixeldrain = __commonJS({
+  "src/shared/resolvers/pixeldrain.js"(exports2, module2) {
+    "use strict";
+
+    var {
+      DEFAULT_UA,
+      detectQualityFromText,
+      fetchText
+    } = require_utils();
+    function resolvePixeldrain(_x39) {
+      return _resolvePixeldrain.apply(this, arguments);
+    }
+    function _resolvePixeldrain() {
+      _resolvePixeldrain = _asyncToGenerator(function* (embedUrl) {
+        const match = String(embedUrl || "").match(/pixeldrain\.(?:com|net)\/(?:u|e|api\/file)\/([a-zA-Z0-9_-]+)/i);
+        if (!match) return null;
+        const fileId = match[1];
+        const infoUrl = `https://pixeldrain.com/api/file/${fileId}/info`;
+        const streamUrl = `https://pixeldrain.com/api/file/${fileId}`;
+        let quality = "1080p";
+        const infoRes = yield fetchText(infoUrl, {
+          Accept: "application/json"
+        }, 6e3);
+        if (infoRes && infoRes.ok) {
+          try {
+            const info = JSON.parse(infoRes.text);
+            if (info && info.success === false) return null;
+            if (info && info.name) {
+              quality = detectQualityFromText(info.name, "1080p");
+            }
+          } catch (e) {}
+        } else if (infoRes && infoRes.status === 404) {
+          return null;
+        }
+        return {
+          url: streamUrl,
+          quality,
+          headers: {
+            "User-Agent": DEFAULT_UA,
+            Referer: "https://pixeldrain.com/"
+          }
+        };
+      });
+      return _resolvePixeldrain.apply(this, arguments);
+    }
+    module2.exports = {
+      resolvePixeldrain
+    };
+  }
+});
+var require_vidmoly = __commonJS({
+  "src/shared/resolvers/vidmoly.js"(exports2, module2) {
+    "use strict";
+
+    var {
+      DEFAULT_UA,
+      extractOrigin,
+      isChallengeResponse,
+      detectQualityFromText,
+      fetchText
+    } = require_utils();
+    var {
+      unpackAllPacker,
+      extractStreamUrlFromText
+    } = require_unpacker();
+    function resolveVidmoly(_x40, _x41) {
+      return _resolveVidmoly.apply(this, arguments);
+    }
+    function _resolveVidmoly() {
+      _resolveVidmoly = _asyncToGenerator(function* (embedUrl, parentReferer) {
+        const res = yield fetchText(embedUrl, {
+          Referer: parentReferer || ""
+        }, 7e3);
+        if (!res || !res.ok || isChallengeResponse(res.status, res.headers, res.text)) {
+          return null;
+        }
+        const html = res.text;
+        const origin = extractOrigin(res.url) || "https://vidmoly.biz";
+        let streamUrl = extractStreamUrlFromText(html);
+        if (!streamUrl) {
+          const unpacked = unpackAllPacker(html);
+          for (let i = 0; i < unpacked.length; i++) {
+            streamUrl = extractStreamUrlFromText(unpacked[i]);
+            if (streamUrl) break;
+          }
+        }
+        if (!streamUrl) return null;
+        return {
+          url: streamUrl,
+          quality: detectQualityFromText(html, "720p"),
+          headers: {
+            "User-Agent": DEFAULT_UA,
+            Referer: `${origin}/`
+          }
+        };
+      });
+      return _resolveVidmoly.apply(this, arguments);
+    }
+    module2.exports = {
+      resolveVidmoly
+    };
+  }
+});
+var require_voe = __commonJS({
+  "src/shared/resolvers/voe.js"(exports2, module2) {
+    "use strict";
+
+    var {
+      DEFAULT_UA,
+      extractOrigin,
+      isChallengeResponse,
+      detectQualityFromText,
+      fetchText
+    } = require_utils();
+    var {
+      base64Decode,
+      extractStreamUrlFromText
+    } = require_unpacker();
+    var VOE_TOKENS = ["@$", "^^", "~@", "%?", "*~", "!!", "#&"];
+    function rot13(str) {
+      return String(str || "").replace(/[a-zA-Z]/g, function (c) {
+        const base = c <= "Z" ? 65 : 97;
+        return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base);
+      });
+    }
+    function decodeVoeJsonPayload(encoded) {
+      try {
+        let s = rot13(encoded);
+        for (let i = 0; i < VOE_TOKENS.length; i++) {
+          s = s.split(VOE_TOKENS[i]).join("");
+        }
+        const firstB64 = base64Decode(s);
+        let shifted = "";
+        for (let i = 0; i < firstB64.length; i++) {
+          shifted += String.fromCharCode(firstB64.charCodeAt(i) - 3);
+        }
+        const reversed = shifted.split("").reverse().join("");
+        const jsonStr = base64Decode(reversed);
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        return null;
+      }
+    }
+    function resolveVoe(_x42, _x43) {
+      return _resolveVoe.apply(this, arguments);
+    }
+    function _resolveVoe() {
+      _resolveVoe = _asyncToGenerator(function* (embedUrl, parentReferer) {
+        const firstRes = yield fetchText(embedUrl, {
+          Referer: parentReferer || ""
+        }, 7e3);
+        if (!firstRes || !firstRes.ok || isChallengeResponse(firstRes.status, firstRes.headers, firstRes.text)) {
+          return null;
+        }
+        let html = firstRes.text;
+        let finalUrl = firstRes.url || embedUrl;
+        const jsRedirect = html.match(/window\.location\.href\s*=\s*['"](https?:\/\/[^'"]+)['"]/i);
+        if (jsRedirect && jsRedirect[1] !== finalUrl) {
+          const mirrorRes = yield fetchText(jsRedirect[1], {
+            Referer: finalUrl
+          }, 7e3);
+          if (!mirrorRes || !mirrorRes.ok || isChallengeResponse(mirrorRes.status, mirrorRes.headers, mirrorRes.text)) {
+            return null;
+          }
+          html = mirrorRes.text;
+          finalUrl = mirrorRes.url || jsRedirect[1];
+        }
+        const origin = extractOrigin(finalUrl) || "https://voe.sx";
+        const jsonTag = html.match(/<script\s+type=["']application\/json["'][^>]*>\s*\[\s*"([^"]+)"\s*\]\s*<\/script>/i);
+        if (jsonTag) {
+          const decoded = decodeVoeJsonPayload(jsonTag[1]);
+          const streamUrl = decoded && (decoded.source || decoded.direct_access_url);
+          if (streamUrl && /^https?:\/\//i.test(streamUrl)) {
+            return {
+              url: streamUrl,
+              quality: detectQualityFromText(decoded && decoded.title || html, "720p"),
+              headers: {
+                "User-Agent": DEFAULT_UA,
+                Referer: `${origin}/`
+              }
+            };
+          }
+        }
+        const hlsB64 = html.match(/['"]hls['"]\s*:\s*['"]([A-Za-z0-9+/=_-]{20,})['"]/i);
+        if (hlsB64) {
+          const decodedUrl = base64Decode(hlsB64[1]);
+          if (/^https?:\/\//i.test(decodedUrl)) {
+            return {
+              url: decodedUrl,
+              quality: detectQualityFromText(html, "720p"),
+              headers: {
+                "User-Agent": DEFAULT_UA,
+                Referer: `${origin}/`
+              }
+            };
+          }
+        }
+        const direct = extractStreamUrlFromText(html);
+        if (direct) {
+          return {
+            url: direct,
+            quality: detectQualityFromText(html, "720p"),
+            headers: {
+              "User-Agent": DEFAULT_UA,
+              Referer: `${origin}/`
+            }
+          };
+        }
+        return null;
+      });
+      return _resolveVoe.apply(this, arguments);
+    }
+    module2.exports = {
+      resolveVoe,
+      decodeVoeJsonPayload
+    };
+  }
+});
+var require_vidara = __commonJS({
+  "src/shared/resolvers/vidara.js"(exports2, module2) {
+    "use strict";
+
+    var {
+      DEFAULT_UA,
+      extractOrigin,
+      isChallengeResponse,
+      detectQualityFromText,
+      fetchText
+    } = require_utils();
+    function resolveVidara(_x44, _x45) {
+      return _resolveVidara.apply(this, arguments);
+    }
+    function _resolveVidara() {
+      _resolveVidara = _asyncToGenerator(function* (embedUrl, parentReferer) {
+        const firstRes = yield fetchText(embedUrl, {
+          Referer: parentReferer || ""
+        }, 7e3);
+        if (!firstRes || !firstRes.ok || isChallengeResponse(firstRes.status, firstRes.headers, firstRes.text)) {
+          return null;
+        }
+        const mirrorMatch = firstRes.text.match(/var\s+MIRROR\s*=\s*['"](https?:\/\/[^'"]+)['"]/i);
+        const targetUrl = mirrorMatch ? mirrorMatch[1] : firstRes.url || embedUrl;
+        const targetOrigin = extractOrigin(targetUrl);
+        const codeMatch = targetUrl.match(/\/(?:e|v)\/([a-zA-Z0-9_-]+)/);
+        if (!targetOrigin || !codeMatch) {
+          return null;
+        }
+        const filecode = codeMatch[1];
+        const opts = {
+          method: "POST",
+          headers: {
+            "User-Agent": DEFAULT_UA,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            Referer: targetUrl,
+            Origin: targetOrigin
+          },
+          body: JSON.stringify({
+            filecode
+          })
+        };
+        let timer = null;
+        if (typeof AbortController !== "undefined") {
+          const ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+          timer = setTimeout(function () {
+            ctrl.abort();
+          }, 7e3);
+        }
+        try {
+          const res = yield fetch(`${targetOrigin}/api/stream`, opts);
+          if (!res.ok) return null;
+          const data = yield res.json();
+          const streamUrl = data && (data.streaming_url || data.url || data.hls || data.file);
+          if (!streamUrl || !/^https?:\/\//i.test(streamUrl)) {
+            return null;
+          }
+          return {
+            url: streamUrl,
+            quality: detectQualityFromText(firstRes.text, "720p"),
+            headers: {
+              "User-Agent": DEFAULT_UA,
+              Referer: `${targetOrigin}/`
+            }
+          };
+        } catch (e) {
+          return null;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      });
+      return _resolveVidara.apply(this, arguments);
+    }
+    module2.exports = {
+      resolveVidara
+    };
+  }
+});
 var require_resolvers = __commonJS({
   "src/shared/resolvers/index.js"(exports2, module2) {
     "use strict";
@@ -1175,6 +1473,18 @@ var require_resolvers = __commonJS({
     var {
       resolveVeev
     } = require_veev();
+    var {
+      resolvePixeldrain
+    } = require_pixeldrain();
+    var {
+      resolveVidmoly
+    } = require_vidmoly();
+    var {
+      resolveVoe
+    } = require_voe();
+    var {
+      resolveVidara
+    } = require_vidara();
     var DEFAULT_TIMEOUT_MS = 8e3;
     var DEFAULT_CONCURRENCY = 4;
     function pickResolver(embedUrl) {
@@ -1182,6 +1492,18 @@ var require_resolvers = __commonJS({
       if (!domain) return null;
       if (/vidneo\./i.test(domain)) {
         return resolveVidneo;
+      }
+      if (/vidmoly\./i.test(domain)) {
+        return resolveVidmoly;
+      }
+      if (/voe\./i.test(domain)) {
+        return resolveVoe;
+      }
+      if (/vidara\./i.test(domain)) {
+        return resolveVidara;
+      }
+      if (/pixeldrain\./i.test(domain)) {
+        return resolvePixeldrain;
       }
       if (/streamlyplayero\.|filemoon\.|bysekoze\./i.test(domain)) {
         return resolveStreamlyplayero;
@@ -1209,7 +1531,7 @@ var require_resolvers = __commonJS({
       }
       return withTimeout(resolver(embedUrl, parentReferer), timeoutMs);
     }
-    function resolveEmbedsConcurrent2(_x39, _x40, _x41) {
+    function resolveEmbedsConcurrent2(_x46, _x47, _x48) {
       return _resolveEmbedsConcurrent.apply(this, arguments);
     }
     function _resolveEmbedsConcurrent() {
@@ -1229,7 +1551,7 @@ var require_resolvers = __commonJS({
               stream: result
             };
           });
-          return function (_x42) {
+          return function (_x49) {
             return _ref.apply(this, arguments);
           };
         }());
@@ -1313,7 +1635,7 @@ function sortAndFormatStreams(resolvedEntries) {
     return entry.item;
   });
 }
-function getStreams(_x43, _x44, _x45, _x46) {
+function getStreams(_x50, _x51, _x52, _x53) {
   return _getStreams.apply(this, arguments);
 }
 function _getStreams() {

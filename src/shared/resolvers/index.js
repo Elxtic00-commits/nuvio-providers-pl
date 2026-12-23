@@ -7,6 +7,10 @@ const { resolveDoodstream } = require('./doodstream');
 const { resolveLuluvdo } = require('./luluvdo');
 const { resolveSavefiles } = require('./savefiles');
 const { resolveVeev } = require('./veev');
+const { resolvePixeldrain } = require('./pixeldrain');
+const { resolveVidmoly } = require('./vidmoly');
+const { resolveVoe } = require('./voe');
+const { resolveVidara } = require('./vidara');
 
 const DEFAULT_TIMEOUT_MS = 8000;
 const DEFAULT_CONCURRENCY = 4;
@@ -17,6 +21,18 @@ function pickResolver(embedUrl) {
 
   if (/vidneo\./i.test(domain)) {
     return resolveVidneo;
+  }
+  if (/vidmoly\./i.test(domain)) {
+    return resolveVidmoly;
+  }
+  if (/voe\./i.test(domain)) {
+    return resolveVoe;
+  }
+  if (/vidara\./i.test(domain)) {
+    return resolveVidara;
+  }
+  if (/pixeldrain\./i.test(domain)) {
+    return resolvePixeldrain;
   }
   if (/streamlyplayero\.|filemoon\.|bysekoze\./i.test(domain)) {
     return resolveStreamlyplayero;
