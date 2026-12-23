@@ -5,9 +5,11 @@ Lokalne wtyczki dostawców strumieni dla aplikacji **Nuvio** (React Native + sil
 ## Aktywni dostawcy
 - **`obejrzyjto`** (`providers/obejrzyjto.js`) — zagraniczne i polskie filmy oraz seriale (`obejrzyj.to`, ekstraktor `vidneo.cc` + zestaw wspólnych resolverów).
 - **`virpe`** (`providers/virpe.js`) — polskie seriale i filmy (`virpe.cc`, m.in. *Minuta ciszy*, ekstraktory `vidmoly`, `voe`, `vidara`, `doodstream`, `pixeldrain`).
+- **`cda`** (`providers/cda.js`) — darmowe filmy i seriale z oficjalnej polskiej platformy `cda.pl` (DASH/MP4 bez DRM).
+- **`docchi`** (`providers/docchi.js`) — anime z polskimi napisami przez publiczne JSON API `api.docchi.pl` (`CDA`, `Vidara`, `Voe`, `Vidmoly`).
 
 ## Obsługiwane hostery (`src/shared/resolvers/`)
-`vidneo`, `vidmoly`, `voe`, `vidara`, `pixeldrain`, `streamlyplayero`, `doodstream`, `luluvdo`, `savefiles`, `veev`.
+`cda`, `vidneo`, `vidmoly`, `voe`, `vidara`, `pixeldrain`, `streamlyplayero`, `doodstream`, `luluvdo`, `savefiles`, `veev`.
 
 ## Budowanie i walidacja
 Wymagany **Node.js 18+** (z natywnym `fetch`):

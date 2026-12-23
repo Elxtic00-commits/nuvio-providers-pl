@@ -50,6 +50,7 @@ const STREAM_PROBE_TIMEOUT_MS = 10000;
 const VALID_STREAM_CONTENT_TYPES = [
   'application/vnd.apple.mpegurl',
   'application/x-mpegurl',
+  'application/dash+xml',
   'audio/mpegurl',
   'video/mp4',
   'video/mp2t',
@@ -281,6 +282,14 @@ async function runFunctionalTests(filePath) {
       name: 'Minuta ciszy (S01E01)',
       args: ['137932', 'tv', 1, 1],
     },
+    {
+      name: 'Kiler-ów 2-óch (1999)',
+      args: ['38872', 'movie'],
+    },
+    {
+      name: 'Chainsaw Man (S01E01)',
+      args: ['114410', 'tv', 1, 1],
+    },
   ];
 
   let providerStreamsCount = 0;
@@ -345,7 +354,7 @@ async function runFunctionalTests(filePath) {
   }
 
   if (providerStreamsCount === 0) {
-    fail(`${relPath} nie zwrócił żadnego strumienia dla żadnego z tytułów testowych (From / Minuta ciszy)`);
+    fail(`${relPath} nie zwrócił żadnego strumienia dla żadnego z tytułów testowych`);
   }
 
   return collectedStreams;
@@ -411,11 +420,13 @@ async function runStreamLivenessChecks(entries) {
       const ct = (getRes.headers.get('content-type') || '').toLowerCase();
       const bodySample = await getRes.text();
       const hasExtM3u = bodySample.includes('#EXTM3U');
+      const hasMpd = /<MPD[\s>]/i.test(bodySample);
       const hasValidCt = VALID_STREAM_CONTENT_TYPES.some((allowed) => ct.includes(allowed));
 
-      if ((status === 200 || status === 206) && (hasValidCt || hasExtM3u)) {
+      if ((status === 200 || status === 206) && (hasValidCt || hasExtM3u || hasMpd)) {
+        const formatTag = hasExtM3u ? '#EXTM3U=TAK' : hasMpd ? 'DASH-MPD=TAK' : 'MEDIA=TAK';
         pass(
-          `${label} -> LIVE OK (HEAD=${headStatus ?? 'N/A'}, GET=${status}, Content-Type="${ct || '-'}", #EXTM3U=${hasExtM3u ? 'TAK' : 'NIE'})`
+          `${label} -> LIVE OK (HEAD=${headStatus ?? 'N/A'}, GET=${status}, Content-Type="${ct || '-'}", ${formatTag})`
         );
       } else if (headOk) {
         pass(

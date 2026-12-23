@@ -11,6 +11,7 @@ const { resolvePixeldrain } = require('./pixeldrain');
 const { resolveVidmoly } = require('./vidmoly');
 const { resolveVoe } = require('./voe');
 const { resolveVidara } = require('./vidara');
+const { resolveCda } = require('./cda');
 
 const DEFAULT_TIMEOUT_MS = 8000;
 const DEFAULT_CONCURRENCY = 4;
@@ -19,6 +20,9 @@ function pickResolver(embedUrl) {
   const domain = extractDomain(embedUrl);
   if (!domain) return null;
 
+  if (/cda\.pl$/i.test(domain)) {
+    return resolveCda;
+  }
   if (/vidneo\./i.test(domain)) {
     return resolveVidneo;
   }

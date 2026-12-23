@@ -1,6 +1,6 @@
 {
   "name": "Nuvio Local Providers (PL)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scrapers": [
     {
       "id": "obejrzyjto",
@@ -22,6 +22,28 @@
       "supportedTypes": ["movie", "tv"],
       "enabled": true,
       "formats": ["m3u8", "mp4"],
+      "contentLanguage": ["pl"]
+    },
+    {
+      "id": "cda",
+      "name": "CDA.pl [PL]",
+      "description": "Darmowe filmy i seriale z oficjalnej polskiej platformy CDA.pl (DASH/MP4 bez DRM).",
+      "version": "1.0.0",
+      "filename": "providers/cda.js",
+      "supportedTypes": ["movie", "tv"],
+      "enabled": true,
+      "formats": ["mpd", "mp4"],
+      "contentLanguage": ["pl"]
+    },
+    {
+      "id": "docchi",
+      "name": "Docchi.pl [Anime PL]",
+      "description": "Anime z polskimi napisami z publicznego API docchi.pl (CDA / Vidara / Voe / Vidmoly).",
+      "version": "1.0.0",
+      "filename": "providers/docchi.js",
+      "supportedTypes": ["movie", "tv"],
+      "enabled": true,
+      "formats": ["m3u8", "mpd", "mp4"],
       "contentLanguage": ["pl"]
     }
   ]
