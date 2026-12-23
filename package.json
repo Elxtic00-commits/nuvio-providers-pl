@@ -1,0 +1,18 @@
+{
+  "name": "nuvio-local-providers-pl",
+  "version": "1.0.0",
+  "description": "Nuvio Local Providers (PL) — Hermes-compatible stream provider plugins",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "check": "node scripts/check_plugin.js"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "esbuild": "^0.24.0"
+  }
+}
