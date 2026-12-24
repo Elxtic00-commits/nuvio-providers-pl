@@ -1,6 +1,6 @@
 {
   "name": "Nuvio Local Providers (PL)",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "scrapers": [
     {
       "id": "obejrzyjto",
@@ -25,6 +25,17 @@
       "contentLanguage": ["pl"]
     },
     {
+      "id": "tvp_vod",
+      "name": "TVP VOD [PL]",
+      "description": "Oficjalne, darmowe filmy i seriale Telewizji Polskiej (vod.tvp.pl, HLS bez DRM).",
+      "version": "1.0.0",
+      "filename": "providers/tvp_vod.js",
+      "supportedTypes": ["movie", "tv"],
+      "enabled": true,
+      "formats": ["m3u8"],
+      "contentLanguage": ["pl"]
+    },
+    {
       "id": "cda",
       "name": "CDA.pl [PL]",
       "description": "Darmowe filmy i seriale z oficjalnej polskiej platformy CDA.pl (DASH/MP4 bez DRM).",
@@ -36,6 +47,17 @@
       "contentLanguage": ["pl"]
     },
     {
+      "id": "arte_pl",
+      "name": "ARTE.tv [Napisy PL]",
+      "description": "Oficjalna europejska telewizja publiczna ARTE (filmy, seriale i dokumenty z polskimi napisami, HLS bez DRM).",
+      "version": "1.0.0",
+      "filename": "providers/arte_pl.js",
+      "supportedTypes": ["movie", "tv"],
+      "enabled": true,
+      "formats": ["m3u8"],
+      "contentLanguage": ["pl", "fr", "de", "en"]
+    },
+    {
       "id": "docchi",
       "name": "Docchi.pl [Anime PL]",
       "description": "Anime z polskimi napisami z publicznego API docchi.pl (CDA / Vidara / Voe / Vidmoly).",
@@ -45,6 +67,17 @@
       "enabled": true,
       "formats": ["m3u8", "mpd", "mp4"],
       "contentLanguage": ["pl"]
+    },
+    {
+      "id": "archive_org",
+      "name": "Archive.org [Public Domain]",
+      "description": "Klasyczne filmy z domeny publicznej i Creative Commons (archive.org, MP4 bez DRM).",
+      "version": "1.0.0",
+      "filename": "providers/archive_org.js",
+      "supportedTypes": ["movie"],
+      "enabled": true,
+      "formats": ["mp4"],
+      "contentLanguage": ["en"]
     }
   ]
 }

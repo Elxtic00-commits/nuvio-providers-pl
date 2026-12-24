@@ -251,8 +251,16 @@ function validateStreamObject(stream, index, contextLabel) {
   return ok;
 }
 
+const PROVIDER_EXTRA_CASES = {
+  'providers/cda.js': [{ name: 'Kiler-ów 2-óch (1999)', args: ['38872', 'movie'] }],
+  'providers/docchi.js': [{ name: 'Chainsaw Man (S01E01)', args: ['114410', 'tv', 1, 1] }],
+  'providers/tvp_vod.js': [{ name: 'Ranczo (S01E01)', args: ['33587', 'tv', 1, 1] }],
+  'providers/arte_pl.js': [{ name: 'Dwie lub trzy rzeczy, które o niej wiem (1967)', args: ['8074', 'movie'] }],
+  'providers/archive_org.js': [{ name: 'Night of the Living Dead (1968)', args: ['10331', 'movie'] }],
+};
+
 /**
- * Kontrola 2: Test funkcjonalny getStreams() dla "From" (S02E08) i "Minuta ciszy" (S01E01) + pomiar czasu.
+ * Kontrola 2: Test funkcjonalny getStreams() dla "From" (S02E08), "Minuta ciszy" (S01E01) + dedykowany przypadek providera + pomiar czasu.
  */
 async function runFunctionalTests(filePath) {
   const relPath = path.relative(ROOT_DIR, filePath).replace(/\\/g, '/');
@@ -282,19 +290,16 @@ async function runFunctionalTests(filePath) {
       name: 'Minuta ciszy (S01E01)',
       args: ['137932', 'tv', 1, 1],
     },
-    {
-      name: 'Kiler-ów 2-óch (1999)',
-      args: ['38872', 'movie'],
-    },
-    {
-      name: 'Chainsaw Man (S01E01)',
-      args: ['114410', 'tv', 1, 1],
-    },
+    ...(PROVIDER_EXTRA_CASES[relPath] || []),
   ];
 
   let providerStreamsCount = 0;
 
-  for (const tc of cases) {
+  for (let tcIdx = 0; tcIdx < cases.length; tcIdx++) {
+    if (tcIdx > 0) {
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    const tc = cases[tcIdx];
     const label = `${relPath} [${tc.name}]`;
     const startedAt = Date.now();
 

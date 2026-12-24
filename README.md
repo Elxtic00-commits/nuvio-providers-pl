@@ -2,11 +2,14 @@
 
 Lokalne wtyczki dostawców strumieni dla aplikacji **Nuvio** (React Native + silnik **Hermes**), budowane do pojedynczych plików CommonJS bez zależności Node.js i bez natywnego `async`/`await`.
 
-## Aktywni dostawcy
+## Aktywni dostawcy (kolejność: PL najpierw, następnie międzynarodowe)
 - **`obejrzyjto`** (`providers/obejrzyjto.js`) — zagraniczne i polskie filmy oraz seriale (`obejrzyj.to`, ekstraktor `vidneo.cc` + zestaw wspólnych resolverów).
 - **`virpe`** (`providers/virpe.js`) — polskie seriale i filmy (`virpe.cc`, m.in. *Minuta ciszy*, ekstraktory `vidmoly`, `voe`, `vidara`, `doodstream`, `pixeldrain`).
+- **`tvp_vod`** (`providers/tvp_vod.js`) — oficjalne, darmowe filmy i seriale Telewizji Polskiej (`vod.tvp.pl`, HLS bez DRM).
 - **`cda`** (`providers/cda.js`) — darmowe filmy i seriale z oficjalnej polskiej platformy `cda.pl` (DASH/MP4 bez DRM).
+- **`arte_pl`** (`providers/arte_pl.js`) — oficjalna europejska telewizja publiczna ARTE (`arte.tv/pl`, filmy, seriale i dokumenty z polskimi napisami, HLS bez DRM).
 - **`docchi`** (`providers/docchi.js`) — anime z polskimi napisami przez publiczne JSON API `api.docchi.pl` (`CDA`, `Vidara`, `Voe`, `Vidmoly`).
+- **`archive_org`** (`providers/archive_org.js`) — klasyczne filmy z domeny publicznej i Creative Commons (`archive.org`, MP4 bez DRM).
 
 ## Obsługiwane hostery (`src/shared/resolvers/`)
 `cda`, `vidneo`, `vidmoly`, `voe`, `vidara`, `pixeldrain`, `streamlyplayero`, `doodstream`, `luluvdo`, `savefiles`, `veev`.
